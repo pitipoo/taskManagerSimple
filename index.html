@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Gestión de Tareas</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">
+                <span class="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">TaskFlow</span>
+            </h1>
+            <p class="text-gray-400">Sistema de Gestión de Tareas y Proyectos</p>
+        </div>
+        
+        <!-- Panel de Login -->
+        <div id="loginPanel" class="max-w-md mx-auto">
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20">
+                <h2 class="text-2xl font-bold text-white mb-6 text-center">Iniciar Sesión</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-300 text-sm font-medium mb-2">Usuario</label>
+                        <input type="text" id="username" value="admin" 
+                            class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 text-sm font-medium mb-2">Contraseña</label>
+                        <input type="password" id="password" value="admin" 
+                            class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition">
+                    </div>
+                    <button onclick="login()" 
+                        class="w-full py-3 px-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold rounded-xl hover:from-purple-600 hover:to-pink-600 transition transform hover:scale-105 shadow-lg">
+                        Entrar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Principal -->
+        <div id="mainPanel" class="panel" style="display:none;">
+            <!-- Header del Panel -->
+            <div class="flex justify-between items-center mb-6 bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold" id="userInitial">A</span>
+                    </div>
+                    <span class="text-white">Usuario: <strong id="currentUser" class="text-purple-400"></strong></span>
+                </div>
+                <button onclick="logout()" 
+                    class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition border border-red-500/30">
+                    Cerrar Sesión
+                </button>
+            </div>
+
+            <!-- Pestañas -->
+            <div class="flex flex-wrap gap-2 mb-6 bg-white/5 backdrop-blur-lg rounded-xl p-2 border border-white/10">
+                <button class="tab-button active px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('tasks')">
+                     Tareas
+                </button>
+                <button class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('projects')">
+                     Proyectos
+                </button>
+                <button class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('comments')">
+                     Comentarios
+                </button>
+                <button class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('history')">
+                     Historial
+                </button>
+                <button class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('notifications')">
+                     Notificaciones
+                </button>
+                <button class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('search')">
+                     Búsqueda
+                </button>
+                <button class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition" onclick="showTab('reports')">
+                    Reportes
+                </button>
+            </div>
+
+            <!-- Tab: Tareas -->
+            <div id="tasksTab" class="tab-content active">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- Formulario de Tareas -->
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Nueva/Editar Tarea
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Título</label>
+                                <input type="text" id="taskTitle" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Descripción</label>
+                                <textarea id="taskDescription" rows="3" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Estado</label>
+                                    <select id="taskStatus" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                        <option>Pendiente</option>
+                                        <option>En Progreso</option>
+                                        <option>Completada</option>
+                                        <option>Bloqueada</option>
+                                        <option>Cancelada</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Prioridad</label>
+                                    <select id="taskPriority" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                        <option>Baja</option>
+                                        <option>Media</option>
+                                        <option>Alta</option>
+                                        <option>Crítica</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Proyecto</label>
+                                    <select id="taskProject" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Asignado a</label>
+                                    <select id="taskAssigned" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition"></select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Fecha Vencimiento</label>
+                                    <input type="date" id="taskDueDate" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Horas Estimadas</label>
+                                    <input type="number" id="taskHours" step="0.5" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-4">
+                                <button onclick="addTask()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:scale-105 transition">
+                                    ➕ Agregar
+                                </button>
+                                <button onclick="updateTask()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium rounded-lg hover:scale-105 transition">
+                                     Actualizar
+                                </button>
+                                <button onclick="deleteTask()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-red-500 to-pink-500 text-white font-medium rounded-lg hover:scale-105 transition">
+                                    Eliminar
+                                </button>
+                                <button onclick="clearTaskForm()" 
+                                    class="px-4 py-2 bg-white/20 text-white font-medium rounded-lg hover:bg-white/30 transition">
+                                     Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Tareas -->
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Lista de Tareas
+                        </h2>
+                        <div class="overflow-x-auto">
+                            <table id="tasksTable" class="w-full">
+                                <thead>
+                                    <tr class="text-left text-gray-300 text-sm">
+                                        <th class="pb-3 pr-2">ID</th>
+                                        <th class="pb-3 pr-2">Título</th>
+                                        <th class="pb-3 pr-2">Estado</th>
+                                        <th class="pb-3 pr-2">Prioridad</th>
+                                        <th class="pb-3 pr-2">Proyecto</th>
+                                        <th class="pb-3">Vencimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tasksTableBody" class="text-white text-sm"></tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Estadísticas -->
+                        <div class="mt-6 p-4 bg-white/5 rounded-xl border border-white/10">
+                            <h3 class="text-sm font-semibold text-gray-300 mb-2"> Estadísticas</h3>
+                            <p id="statsText" class="text-white text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Proyectos -->
+            <div id="projectsTab" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- Formulario de Proyectos -->
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Gestión de Proyectos
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Nombre</label>
+                                <input type="text" id="projectName" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Descripción</label>
+                                <textarea id="projectDescription" rows="3" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"></textarea>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-4">
+                                <button onclick="addProject()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:from-green-600 hover:to-emerald-600 transition transform hover:scale-105">
+                                    ➕ Agregar
+                                </button>
+                                <button onclick="updateProject()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium rounded-lg hover:from-blue-600 hover:to-cyan-600 transition transform hover:scale-105">
+                                     Actualizar
+                                </button>
+                                <button onclick="deleteProject()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-red-500 to-pink-500 text-white font-medium rounded-lg hover:from-red-600 hover:to-pink-600 transition transform hover:scale-105">
+                                     Eliminar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Proyectos -->
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Lista de Proyectos
+                        </h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left text-gray-300 text-sm">
+                                        <th class="pb-3 pr-2">ID</th>
+                                        <th class="pb-3 pr-2">Nombre</th>
+                                        <th class="pb-3">Descripción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="projectsTableBody" class="text-white text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Comentarios -->
+            <div id="commentsTab" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Comentarios de Tareas
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">ID Tarea</label>
+                                <input type="number" id="commentTaskId" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Comentario</label>
+                                <textarea id="commentText" rows="3" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"></textarea>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="addComment()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:from-green-600 hover:to-emerald-600 transition">
+                                    ➕ Agregar
+                                </button>
+                                <button onclick="loadComments()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium rounded-lg hover:from-blue-600 hover:to-cyan-600 transition">
+                                    🔄 Cargar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h3 class="text-lg font-semibold text-white mb-4">Comentarios</h3>
+                        <textarea id="commentsArea" rows="15" readonly 
+                            class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Historial -->
+            <div id="historyTab" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Historial de Cambios
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">ID Tarea</label>
+                                <input type="number" id="historyTaskId" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="loadHistory()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium rounded-lg hover:from-blue-600 hover:to-cyan-600 transition">
+                                    Cargar Historial
+                                </button>
+                                <button onclick="loadAllHistory()" 
+                                    class="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium rounded-lg hover:from-purple-600 hover:to-pink-600 transition">
+                                    Todo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h3 class="text-lg font-semibold text-white mb-4">Historial</h3>
+                        <textarea id="historyArea" rows="20" readonly 
+                            class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Notificaciones -->
+            <div id="notificationsTab" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl">🔔</span> Notificaciones
+                        </h2>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="loadNotifications()" 
+                                class="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium rounded-lg hover:from-blue-600 hover:to-cyan-600 transition">
+                                Cargar
+                            </button>
+                            <button onclick="markNotificationsRead()" 
+                                class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:from-green-600 hover:to-emerald-600 transition">
+                                ✓ Marcar Leídas
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h3 class="text-lg font-semibold text-white mb-4">Notificaciones</h3>
+                        <textarea id="notificationsArea" rows="20" readonly 
+                            class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Búsqueda -->
+            <div id="searchTab" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl">🔍</span> Búsqueda Avanzada
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Texto</label>
+                                <input type="text" id="searchText" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Estado</label>
+                                    <select id="searchStatus" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                        <option value="">Todos</option>
+                                        <option>Pendiente</option>
+                                        <option>En Progreso</option>
+                                        <option>Completada</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 text-sm font-medium mb-2">Prioridad</label>
+                                    <select id="searchPriority" 
+                                        class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                        <option value="">Todas</option>
+                                        <option>Baja</option>
+                                        <option>Media</option>
+                                        <option>Alta</option>
+                                        <option>Crítica</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Proyecto</label>
+                                <select id="searchProject" 
+                                    class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                                    <option value="0">Todos</option>
+                                </select>
+                            </div>
+                            <button onclick="searchTasks()" 
+                                class="w-full py-2 px-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium rounded-lg hover:from-purple-600 hover:to-pink-600 transition transform hover:scale-105">
+                                🔍 Buscar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h3 class="text-lg font-semibold text-white mb-4">Resultados</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left text-gray-300 text-sm">
+                                        <th class="pb-3 pr-2">ID</th>
+                                        <th class="pb-3 pr-2">Título</th>
+                                        <th class="pb-3 pr-2">Estado</th>
+                                        <th class="pb-3 pr-2">Prioridad</th>
+                                        <th class="pb-3">Proyecto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="searchTableBody" class="text-white text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Reportes -->
+            <div id="reportsTab" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-2xl"></span> Generación de Reportes
+                        </h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="generateReport('tasks')" 
+                                class="px-4 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-medium rounded-lg hover:from-blue-600 hover:to-cyan-600 transition">
+                                 Tareas
+                            </button>
+                            <button onclick="generateReport('projects')" 
+                                class="px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium rounded-lg hover:from-purple-600 hover:to-pink-600 transition">
+                                 Proyectos
+                            </button>
+                            <button onclick="generateReport('users')" 
+                                class="px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:from-green-600 hover:to-emerald-600 transition">
+                                👥 Usuarios
+                            </button>
+                            <button onclick="exportCSV()" 
+                                class="px-4 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium rounded-lg hover:from-orange-600 hover:to-red-600 transition">
+                                 Exportar CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+                        <h3 class="text-lg font-semibold text-white mb-4">Reporte</h3>
+                        <textarea id="reportsArea" rows="20" readonly 
+                            class="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm resize-none"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts modulares -->
+    <script src="js/storage.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/tasks.js" defer></script>
+    <script src="js/projects.js" defer></script>
+    <script src="js/comments.js" defer></script>
+    <script src="js/history.js" defer></script>
+    <script src="js/notifications.js" defer></script>
+    <script src="js/search.js" defer></script>
+    <script src="js/reports.js" defer></script>
+    <script src="js/ui.js" defer></script>
+</body>
+</html>
